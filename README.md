@@ -1,4 +1,6 @@
-Team motto: Life is Code
+Team mottos:
+- Team motto (Cabrera): Life is Code
+- Team motto (Capoy): Code clean, ship together.
 
 # Student Records
 
