@@ -1,3 +1,7 @@
+Team mottos:
+- Team motto (Cabrera): Life is Code
+- Team motto (Capoy): Code clean, ship together.
+
 Team Motto: Team Motto: Zero conflicts in our code, infinite possibilities in our repo
 
 # Student Records
@@ -93,3 +97,5 @@ app/src/main/java/com/example/studentrecords/
 ## Release
 
 Download the latest `app-debug.apk` from the [Releases](../../releases) page.
+
+Team Motto: learn together
