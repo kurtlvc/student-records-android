@@ -1,3 +1,5 @@
+Team Motto: Team Motto: Zero conflicts in our code, infinite possibilities in our repo
+
 # Student Records
 
 A simple Android app for managing student records. It supports **Create, Read, Update and Delete (CRUD)** operations, and saves data on the phone so records survive closing the app.
