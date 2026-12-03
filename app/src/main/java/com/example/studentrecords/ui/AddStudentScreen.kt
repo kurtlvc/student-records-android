@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.data.Student
+import com.example.studentrecords.util.validateStudent
 
 @Composable
 fun AddStudentScreen(
@@ -19,10 +20,12 @@ fun AddStudentScreen(
     var name by remember { mutableStateOf("") }
     var course by remember { mutableStateOf("") }
     var yearText by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .statusBarsPadding()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -33,41 +36,66 @@ fun AddStudentScreen(
 
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = {
+                name = it
+                errorMessage = null
+            },
             label = { Text("Student Name") },
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = course,
-            onValueChange = { course = it },
+            onValueChange = {
+                course = it
+                errorMessage = null
+            },
             label = { Text("Course") },
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = yearText,
-            onValueChange = { yearText = it },
-            label = { Text("Year Level") },
+            onValueChange = {
+                yearText = it
+                errorMessage = null
+            },
+            label = { Text("Year Level (1-5)") },
+            singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             ),
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = {
-                    viewModel.addStudent(
-                        Student(
-                            name = name.trim(),
-                            course = course.trim(),
-                            yearLevel = yearText.toIntOrNull() ?: 1
+                    val error = validateStudent(name, course, yearText.trim())
+                    if (error != null) {
+                        errorMessage = error
+                    } else {
+                        viewModel.addStudent(
+                            Student(
+                                name = name.trim(),
+                                course = course.trim(),
+                                yearLevel = yearText.trim().toInt()
+                            )
                         )
-                    )
-                    onDone()
+                        onDone()
+                    }
                 },
                 modifier = Modifier.weight(1f)
             ) {
