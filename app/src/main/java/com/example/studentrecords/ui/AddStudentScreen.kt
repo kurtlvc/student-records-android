@@ -1,3 +1,4 @@
+
 package com.example.studentrecords.ui
 
 import androidx.compose.foundation.layout.*
@@ -5,12 +6,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.studentrecords.StudentViewModel
 import com.example.studentrecords.data.Student
-import com.example.studentrecords.util.validateStudent
 
 @Composable
 fun AddStudentScreen(
@@ -20,7 +19,6 @@ fun AddStudentScreen(
     var name by remember { mutableStateOf("") }
     var course by remember { mutableStateOf("") }
     var yearText by remember { mutableStateOf("") }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -28,25 +26,28 @@ fun AddStudentScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Add Student", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "Add Student",
+            style = MaterialTheme.typography.headlineMedium
+        )
 
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it; errorMessage = null },
-            label = { Text("Name") },
+            onValueChange = { name = it },
+            label = { Text("Student Name") },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = course,
-            onValueChange = { course = it; errorMessage = null },
+            onValueChange = { course = it },
             label = { Text("Course") },
             modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedTextField(
             value = yearText,
-            onValueChange = { yearText = it; errorMessage = null },
+            onValueChange = { yearText = it },
             label = { Text("Year Level") },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -54,29 +55,19 @@ fun AddStudentScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
-        errorMessage?.let {
-            Text(it, color = Color.Red)
-        }
-
         Row(
-            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = {
-                    val error = validateStudent(name, course, yearText)
-                    if (error != null) {
-                        errorMessage = error
-                    } else {
-                        viewModel.addStudent(
-                            Student(
-                                name = name.trim(),
-                                course = course.trim(),
-                                yearLevel = yearText.toInt()
-                            )
+                    viewModel.addStudent(
+                        Student(
+                            name = name.trim(),
+                            course = course.trim(),
+                            yearLevel = yearText.toIntOrNull() ?: 1
                         )
-                        onDone()
-                    }
+                    )
+                    onDone()
                 },
                 modifier = Modifier.weight(1f)
             ) {
