@@ -1,12 +1,21 @@
 package com.example.studentrecords.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,10 +39,14 @@ fun StudentListScreen(
     onStudentClick: (Int) -> Unit
 ) {
     val students by viewModel.students.collectAsState()
+    val searchText by viewModel.searchText.collectAsState()
 
     StudentListContent(
         students = students,
-        onAddClick = onAddClick
+        searchText = searchText,
+        onSearchChange = { viewModel.searchText.value = it },
+        onAddClick = onAddClick,
+        onStudentClick = onStudentClick
     )
 }
 
@@ -41,7 +54,10 @@ fun StudentListScreen(
 @Composable
 private fun StudentListContent(
     students: List<Student>,
-    onAddClick: () -> Unit
+    searchText: String,
+    onSearchChange: (String) -> Unit,
+    onAddClick: () -> Unit,
+    onStudentClick: (Int) -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -56,16 +72,84 @@ private fun StudentListContent(
             }
         }
     ) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
+                .padding(innerPadding)
         ) {
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = onSearchChange,
+                label = { Text("Search by name or course") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = SearchIcon,
+                        contentDescription = "Search"
+                    )
+                },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
             if (students.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No records yet",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 8.dp,
+                        bottom = 88.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(students, key = { it.id }) { student ->
+                        StudentCard(
+                            student = student,
+                            onClick = { onStudentClick(student.id) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StudentCard(
+    student: Student,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "No records yet",
-                    style = MaterialTheme.typography.bodyLarge
+                    text = student.name,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "${student.course} • Year ${student.yearLevel}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -94,6 +178,39 @@ private val AddIcon: ImageVector by lazy {
             verticalLineTo(11f)
             horizontalLineTo(19f)
             verticalLineTo(13f)
+            close()
+        }
+    }.build()
+}
+
+private val SearchIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "Search",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).apply {
+        path(fill = SolidColor(Color.Black)) {
+            moveTo(15.5f, 14f)
+            horizontalLineToRelative(-0.79f)
+            lineToRelative(-0.28f, -0.27f)
+            curveTo(15.41f, 12.59f, 16f, 11.11f, 16f, 9.5f)
+            curveTo(16f, 5.91f, 13.09f, 3f, 9.5f, 3f)
+            reflectiveCurveTo(3f, 5.91f, 3f, 9.5f)
+            reflectiveCurveTo(5.91f, 16f, 9.5f, 16f)
+            curveToRelative(1.61f, 0f, 3.09f, -0.59f, 4.23f, -1.57f)
+            lineToRelative(0.27f, 0.28f)
+            verticalLineToRelative(0.79f)
+            lineToRelative(5f, 4.99f)
+            lineTo(20.49f, 19f)
+            lineToRelative(-4.99f, -5f)
+            close()
+            moveTo(9.5f, 14f)
+            curveTo(7.01f, 14f, 5f, 11.99f, 5f, 9.5f)
+            reflectiveCurveTo(7.01f, 5f, 9.5f, 5f)
+            reflectiveCurveTo(14f, 7.01f, 14f, 9.5f)
+            reflectiveCurveTo(11.99f, 14f, 9.5f, 14f)
             close()
         }
     }.build()
