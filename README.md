@@ -1,6 +1,7 @@
 Team mottos:
 - Team motto (Cabrera): Life is Code
 - Team motto (Capoy): Code clean, ship together.
+- Team Motto (Caporal): Zero conflicts in our code, infinite possibilities in our repo
 
 # Student Records
 
